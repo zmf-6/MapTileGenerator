@@ -1,0 +1,38 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\zmf\\code\\Map-tile-download\\MapTileGenerator\\src\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{86E6D84B-EAE3-440E-B913-2F28A3465949}|MapTileGenerator\\MapTileGenerator.csproj|D:\\zmf\\code\\Map-tile-download\\MapTileGenerator\\src\\maptilegenerator\\mapconfig.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{86E6D84B-EAE3-440E-B913-2F28A3465949}|MapTileGenerator\\MapTileGenerator.csproj|solutionrelative:maptilegenerator\\mapconfig.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "mapConfig.json",
+              "DocumentMoniker": "D:\\zmf\\code\\Map-tile-download\\MapTileGenerator\\src\\MapTileGenerator\\mapConfig.json",
+              "RelativeDocumentMoniker": "MapTileGenerator\\mapConfig.json",
+              "ToolTip": "D:\\zmf\\code\\Map-tile-download\\MapTileGenerator\\src\\MapTileGenerator\\mapConfig.json",
+              "RelativeToolTip": "MapTileGenerator\\mapConfig.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAGAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-16T02:32:39.704Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

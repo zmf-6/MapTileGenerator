@@ -51,41 +51,46 @@ namespace MapTileGenerator.Core
         {
             List<Extent> fullTileRange = _tileGrid.TileRanges;
 
-            int minZoom = 0, index = 0;
-            double minX = fullTileRange[minZoom].MinX;
-            double minY = fullTileRange[minZoom].MinY;
-            if (beginTile != null)
+            // 续载：按完整枚举顺序重新走一遍，跳过 beginTile 之前的瓦片，
+            // 从 beginTile（包含）开始输出，保证后续所有级别/列都能覆盖到。
+            if (!EnumerateFrom(fullTileRange, beginTile, getTileCallback) && beginTile != null)
             {
-                minZoom = beginTile.Zoom;//从失败的那一级别开始下载。
-                minX = beginTile.X;
-                minY = beginTile.Y;
+                // 续传起点不在当前范围内（配置被改过），退化为全量枚举
+                EnumerateFrom(fullTileRange, null, getTileCallback);
             }
+        }
 
-
-            for (double x = minX; x <= fullTileRange[minZoom].MaxX; ++x)
+        private bool EnumerateFrom(List<Extent> fullTileRange, TileCoord beginTile, Action<TileCoord> getTileCallback)
+        {
+            bool started = beginTile == null;
+            int index = 0;
+            for (int z = 0; z < fullTileRange.Count; z++)
             {
-                for (double y = minY; y <= fullTileRange[minZoom].MaxY; ++y)
+                double maxX = fullTileRange[z].MaxX;
+                double maxY = fullTileRange[z].MaxY;
+                for (double x = fullTileRange[z].MinX; x <= maxX; ++x)
                 {
-                    ++index;
-                    var tile = new TileCoord(minZoom, x, y, index);
-                    getTileCallback(tile);
-                }
-            }
-
-            for (int z = minZoom + 1; z < fullTileRange.Count; z++)
-            {
-                //for (double x = minX; x <= fullTileRange[z].MaxX; ++x)
-                for (double x = fullTileRange[z].MinX; x <= fullTileRange[z].MaxX; ++x)
-                {
-                    //for (double y = minY; y <= fullTileRange[z].MaxY; ++y)
-                    for (double y = fullTileRange[z].MinY; y <= fullTileRange[z].MaxY; ++y)
+                    for (double y = fullTileRange[z].MinY; y <= maxY; ++y)
                     {
                         ++index;
-                        var tile = new TileCoord(z, x, y, index);
-                        getTileCallback(tile);
+                        if (!started)
+                        {
+                            if (beginTile.Zoom == z &&
+                                Math.Abs(beginTile.X - x) < 1e-6 &&
+                                Math.Abs(beginTile.Y - y) < 1e-6)
+                            {
+                                started = true;
+                            }
+                            else
+                            {
+                                continue;
+                            }
+                        }
+                        getTileCallback(new TileCoord(z, x, y, index));
                     }
                 }
             }
+            return started;
         }
 
         public virtual OutputTile GetOutputTile(TileCoord input, int zoomOffset)

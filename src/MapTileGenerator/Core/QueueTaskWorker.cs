@@ -55,13 +55,36 @@ namespace MapTileGenerator.Core
                 {
                     while (!_isClosed)
                     {
-                        token.ThrowIfCancellationRequested();
-
-                        T item;
-                        //if ((item =_queue.Take())!=null)
-                        if(_queue.TryTake(out item))
+                        try
                         {
-                            _action(item);
+                            token.ThrowIfCancellationRequested();
+
+                            T item;
+                            // 阻塞式取任务，避免队列为空时 while+TryTake 空转占满 CPU
+                            if (_queue.TryTake(out item, 200, token))
+                            {
+                                try
+                                {
+                                    _action(item);
+                                }
+                                catch (Exception ex)
+                                {
+                                    // 单个任务处理异常不能把工作线程杀掉，否则生产者会一直卡在 Add 上
+                                    Console.WriteLine("处理瓦片任务异常：" + ex.Message);
+                                }
+                            }
+                        }
+                        catch (OperationCanceledException)
+                        {
+                            break;
+                        }
+                        catch (ObjectDisposedException)
+                        {
+                            break;
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine("工作线程异常：" + ex.Message);
                         }
                     }
                 });

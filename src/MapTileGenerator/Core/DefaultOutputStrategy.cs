@@ -31,43 +31,34 @@ namespace MapTileGenerator.Core
         public void Write(Stream input, OutputTile outputTile)
         {
             string filePath = BuildTilePath(outputTile);
-            using (FileStream fs = new FileStream(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite))
+            using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.Read))
             {
-                byte[] buffer = new byte[8192];//8K
-                int ret = input.Read(buffer, 0, buffer.Length);
-                while (ret > 0)
-                {
-                    fs.Write(buffer, 0, ret);
-                    ret = input.Read(buffer, 0, buffer.Length);
-                }
+                input.CopyTo(fs);
             }
         }
+
+        private readonly object _folderLock = new object();
 
         protected virtual string BuildTilePath(OutputTile outputTile)
         {
             string zoomFolder;
-            if (!_zoomFolderDic.ContainsKey(outputTile.Zoom))
-            {
-                zoomFolder = Path.Combine(_rootPath, outputTile.Zoom);
-                Directory.CreateDirectory(zoomFolder);
-                _zoomFolderDic[outputTile.Zoom] = zoomFolder;
-            }
-            else
-            {
-                zoomFolder = _zoomFolderDic[outputTile.Zoom];
-            }
-
             string zoomXFolder;
             string zoomXKey = outputTile.Zoom + "_" + outputTile.X;
-            if (!_zoomAndXFolderDic.ContainsKey(zoomXKey))
+            lock (_folderLock)
             {
-                zoomXFolder = Path.Combine(zoomFolder, outputTile.X);
-                Directory.CreateDirectory(zoomXFolder);
-                _zoomFolderDic[zoomXKey] = zoomXFolder;
-            }
-            else
-            {
-                zoomXFolder = _zoomFolderDic[zoomXKey];
+                if (!_zoomFolderDic.TryGetValue(outputTile.Zoom, out zoomFolder))
+                {
+                    zoomFolder = Path.Combine(_rootPath, outputTile.Zoom);
+                    Directory.CreateDirectory(zoomFolder);
+                    _zoomFolderDic[outputTile.Zoom] = zoomFolder;
+                }
+
+                if (!_zoomAndXFolderDic.TryGetValue(zoomXKey, out zoomXFolder))
+                {
+                    zoomXFolder = Path.Combine(zoomFolder, outputTile.X);
+                    Directory.CreateDirectory(zoomXFolder);
+                    _zoomAndXFolderDic[zoomXKey] = zoomXFolder;
+                }
             }
 
             return Path.Combine(zoomXFolder, outputTile.Y + ".png");
